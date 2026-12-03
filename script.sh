@@ -3,6 +3,7 @@
 PROJETO="aplicao-web-api-WebDataViz"
 SUBPASTA="web-data-viz"
 DISCO="/dev/nvme1n1"
+MAC_ADDRESS=$(cat /sys/class/net/eth0/address)
 
 # Atualizar o sistema
 echo "Gostaria de atualizar o SO? [s/n]"
@@ -77,17 +78,19 @@ if [ "$get" = "s" ]; then
   read -s -p "WEBHOOK: " SLACK_WEBHOOK_URL
   echo
 
-  sudo docker run -d \
+  
+sudo docker run -d \
   --name container-java \
   --network minha-rede \
   -e DB_HOST=magnasync \
+  -e MAC_ADDRESS="$MAC_ADDRESS" \
   -e DB_PORT=3306 \
   -e DB_DATABASE=magnasync \
   -e DB_USER=aluno2 \
-  -e SLACK_WEBHOOK_URL="$SLACK_WEBHOOK_URL" \
   -e DB_PASSWORD=sptech \
+  -e SLACK_WEBHOOK_URL="$SLACK_WEBHOOK_URL" \
   eclipse-temurin:25 \
-  bash -c "apt-get update && apt-get install -y git && git clone https://github.com/MagnaSync/monitoramento-java-rede.git && cd monitoramento-java-rede && java Main.java"
+  bash -c "apt-get update && apt-get install -y git maven && git clone https://github.com/MagnaSync/monitoramento-java-rede.git && cd monitoramento-java-rede/ScriptJavaMagnaSync && mvn clean package && java -jar target/ScriptJavaMagnaSync-1.0-SNAPSHOT.jar"
 
 fi
 
@@ -99,17 +102,18 @@ if [ "$get" = "s" ]; then
 
   sudo docker pull python:3.14
 
-  sudo docker run -d \
+  sudo docker run -it \
   --name container-python \
   --network minha-rede \
   -e DB_HOST=magnasync \
+  -e MAC_ADDRESS="$MAC_ADDRESS" \
   -e DB_PORT=3306 \
   -e DB_DATABASE=magnasync \
   -e SLACK_WEBHOOK_URL="$SLACK_WEBHOOK_URL" \
   -e DB_USER=aluno2 \
   -e DB_PASSWORD=sptech \
   python:3.14 \
-  bash -c "apt-get update && apt-get install -y git && git clone https://github.com/USUARIO/monitoramento-python.git && cd monitoramento-python && pip install -r requirements.txt && python script-captura-magnaSync.py"
+  bash -c "apt-get update && apt-get install -y git && git clone https://github.com/MagnaSync/monitoramento-python-hardware && cd monitoramento-python-hardware && pip install -r requirements.txt && python script-captura-magnaSync.py"
 
 fi
 
