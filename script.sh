@@ -3,7 +3,7 @@
 PROJETO="aplicao-web-api-WebDataViz"
 SUBPASTA="web-data-viz"
 DISCO="/dev/nvme1n1"
-MAC_ADDRESS=$(cat /sys/class/net/eth0/address)
+MAC_ADDRESS=$(cat /sys/class/net/ens5/address)
 
 # Atualizar o sistema
 echo "Gostaria de atualizar o SO? [s/n]"
