@@ -15,7 +15,8 @@ fi
 echo "Gostaria de instalar o Java? [s/n]"
 read get
 if [ "$get" = "s" ]; then
-  sudo apt install openjdk-21-jdk -y
+  sudo docker pull openjdk:25
+  docker run -d --name container-java --rm openjdk:25 -c "apt-get update && apt-get install -y git && git clone https://github.com/MagnaSync/monitoramento-java-rede && cd monitoramento-java-rede && java Main.java"
 fi
 
 java -version
