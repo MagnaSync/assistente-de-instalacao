@@ -59,7 +59,8 @@ if [ "$get" = "s" ]; then
   read -s -p "Senha do root do MySQL: " SENHA_ROOT
   echo
   git clone https://github.com/MagnaSync/database-mysql-schema
-  sudo docker exec -i -e MYSQL_PWD="$SENHA_ROOT" magnasync mysql -uroot < database-mysql-schema/magnasync_script.sql
+  sudo docker exec -i -e MYSQL_PWD="$SENHA_ROOT" magnasync mysql -uroot < database-mysql-schema/script-tabelas.sql
+  sudo docker exec -i -e MYSQL_PWD="$SENHA_ROOT" magnasync mysql -uroot < database-mysql-schema/script-inserts-selects.sql
   sudo docker exec -e MYSQL_PWD="$SENHA_ROOT" magnasync mysql -uroot -e "USE magnasync; SHOW TABLES;"
  fi
  sudo docker network connect minha-rede magnasync
