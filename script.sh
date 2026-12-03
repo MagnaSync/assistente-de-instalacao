@@ -20,6 +20,7 @@ if [ "$get" = "s" ]; then
   sudo systemctl start docker
   sudo systemctl enable docker
   docker --version
+  sudo docker network create minha-rede
 fi
 
 # Container do banco MySQL
@@ -60,29 +61,52 @@ if [ "$get" = "s" ]; then
   sudo docker exec -i -e MYSQL_PWD="$SENHA_ROOT" magnasync mysql -uroot < database-mysql-schema/magnasync_script.sql
   sudo docker exec -e MYSQL_PWD="$SENHA_ROOT" magnasync mysql -uroot -e "USE magnasync; SHOW TABLES;"
  fi
+ sudo docker network connect minha-rede magnasync
 fi
 
 #Instalando os scripts de captura
 
-#Java
+# JAVA
 echo "Gostaria de instalar o Java? [s/n]"
 read get
+
 if [ "$get" = "s" ]; then
-  sudo docker pull openjdk:25
-  docker run -d --name container-java --rm openjdk:25 -c "apt-get update && apt-get install -y git && git clone https://github.com/MagnaSync/monitoramento-java-rede && cd monitoramento-java-rede && java Main.java"
+
+  sudo docker pull eclipse-temurin:25
+
+  sudo docker run -d \
+  --name container-java \
+  --network minha-rede \
+  -e DB_HOST=magnasync \
+  -e DB_PORT=3306 \
+  -e DB_DATABASE=magnasync \
+  -e DB_USER=aluno2 \
+  -e DB_PASSWORD=sptech \
+  eclipse-temurin:25 \
+  bash -c "apt-get update && apt-get install -y git && git clone https://github.com/MagnaSync/monitoramento-java-rede.git && cd monitoramento-java-rede && java Main.java"
+
 fi
 
-java -version
-
-#Python
-echo "Gostaria de instalar o python? [s/n]"
+# PYTHON
+echo "Gostaria de instalar o Python? [s/n]"
 read get
-if [ "$get" = "s" ]; then
-  sudo docker pull python
-  docker run -d --name container-python --rm python -c "apt-get update && apt-get install -y git && git clone https://github.com/MagnaSync/monitoramento-python-hardware && cd monitoramento-python-hardware && pip install -r requirements.txt && python script-captura-magnaSync.py"
-fi
 
-python3 --version
+if [ "$get" = "s" ]; then
+
+  sudo docker pull python:3.14
+
+  sudo docker run -d \
+  --name container-python \
+  --network minha-rede \
+  -e DB_HOST=magnasync \
+  -e DB_PORT=3306 \
+  -e DB_DATABASE=magnasync \
+  -e DB_USER=aluno2 \
+  -e DB_PASSWORD=sptech \
+  python:3.14 \
+  bash -c "apt-get update && apt-get install -y git && git clone https://github.com/USUARIO/monitoramento-python.git && cd monitoramento-python && pip install -r requirements.txt && python script-captura-magnaSync.py"
+
+fi
 
 
 # Disco EBS (rode esta parte só uma vez)
@@ -126,6 +150,7 @@ echo
 
 sudo docker rm -f site
 sudo docker run -d --name site --restart unless-stopped \
+  --network minha-rede \
   -p 3333:3333 \
   -e DB_HOST=$(hostname -I | cut -d' ' -f1) \
   -e DB_PORT=3306 \
