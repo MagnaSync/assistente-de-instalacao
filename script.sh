@@ -74,6 +74,9 @@ if [ "$get" = "s" ]; then
 
   sudo docker pull eclipse-temurin:25
 
+  read -s -p "WEBHOOK: " SLACK_WEBHOOK_URL
+  echo
+
   sudo docker run -d \
   --name container-java \
   --network minha-rede \
@@ -81,6 +84,7 @@ if [ "$get" = "s" ]; then
   -e DB_PORT=3306 \
   -e DB_DATABASE=magnasync \
   -e DB_USER=aluno2 \
+  -e SLACK_WEBHOOK_URL="$SLACK_WEBHOOK_URL" \
   -e DB_PASSWORD=sptech \
   eclipse-temurin:25 \
   bash -c "apt-get update && apt-get install -y git && git clone https://github.com/MagnaSync/monitoramento-java-rede.git && cd monitoramento-java-rede && java Main.java"
@@ -101,6 +105,7 @@ if [ "$get" = "s" ]; then
   -e DB_HOST=magnasync \
   -e DB_PORT=3306 \
   -e DB_DATABASE=magnasync \
+  -e SLACK_WEBHOOK_URL="$SLACK_WEBHOOK_URL" \
   -e DB_USER=aluno2 \
   -e DB_PASSWORD=sptech \
   python:3.14 \
