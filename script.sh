@@ -12,16 +12,6 @@ if [ "$get" = "s" ]; then
   sudo apt upgrade -y
 fi
 
-echo "Gostaria de instalar o Java? [s/n]"
-read get
-if [ "$get" = "s" ]; then
-  sudo docker pull openjdk:25
-  docker run -d --name container-java --rm openjdk:25 -c "apt-get update && apt-get install -y git && git clone https://github.com/MagnaSync/monitoramento-java-rede && cd monitoramento-java-rede && java Main.java"
-fi
-
-java -version
-python3 --version
-
 # Instalar o Docker
 echo "Gostaria de instalar o Docker? [s/n]"
 read get
@@ -30,18 +20,6 @@ if [ "$get" = "s" ]; then
   sudo systemctl start docker
   sudo systemctl enable docker
   docker --version
-fi
-
-# Disco EBS (rode esta parte só uma vez)
-echo "Gostaria de preparar o disco EBS? [s/n]"
-read get
-if [ "$get" = "s" ]; then
-  lsblk -e7
-  sudo mkdir -p /dados
-  sudo blkid $DISCO || sudo mkfs.ext4 $DISCO
-  sudo mount $DISCO /dados
-  sudo chown ubuntu:ubuntu /dados
-  echo "UUID=$(sudo blkid -s UUID -o value $DISCO) /dados ext4 defaults,nofail 0 2" | sudo tee -a /etc/fstab
 fi
 
 # Container do banco MySQL
@@ -83,6 +61,42 @@ if [ "$get" = "s" ]; then
   sudo docker exec -e MYSQL_PWD="$SENHA_ROOT" magnasync mysql -uroot -e "USE magnasync; SHOW TABLES;"
  fi
 fi
+
+#Instalando os scripts de captura
+
+#Java
+echo "Gostaria de instalar o Java? [s/n]"
+read get
+if [ "$get" = "s" ]; then
+  sudo docker pull openjdk:25
+  docker run -d --name container-java --rm openjdk:25 -c "apt-get update && apt-get install -y git && git clone https://github.com/MagnaSync/monitoramento-java-rede && cd monitoramento-java-rede && java Main.java"
+fi
+
+java -version
+
+#Python
+echo "Gostaria de instalar o python? [s/n]"
+read get
+if [ "$get" = "s" ]; then
+  sudo docker pull python
+  docker run -d --name container-python --rm python -c "apt-get update && apt-get install -y git && git clone https://github.com/MagnaSync/monitoramento-python-hardware && cd monitoramento-python-hardware && pip install -r requirements.txt && python script-captura-magnaSync.py"
+fi
+
+python3 --version
+
+
+# Disco EBS (rode esta parte só uma vez)
+echo "Gostaria de preparar o disco EBS? [s/n]"
+read get
+if [ "$get" = "s" ]; then
+  lsblk -e7
+  sudo mkdir -p /dados
+  sudo blkid $DISCO || sudo mkfs.ext4 $DISCO
+  sudo mount $DISCO /dados
+  sudo chown ubuntu:ubuntu /dados
+  echo "UUID=$(sudo blkid -s UUID -o value $DISCO) /dados ext4 defaults,nofail 0 2" | sudo tee -a /etc/fstab
+fi
+
 
 # Clonar o projeto
 echo "Gostaria de clonar o projeto? [s/n]"
