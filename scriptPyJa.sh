@@ -2,6 +2,7 @@ echo "Gostaria de baixar o java? [s/n]"
 
 read get
 if [ "$get" = "s" ]; then
+  cd
   sudo apt update
   sudo apt upgrade -y
   sudo apt install openjdk-25-jdk -y
@@ -18,12 +19,14 @@ echo "Gostaria de baixar o Python? [s/n]"
 
 read get
 if [ "$get" = "s" ]; then
+  cd
   sudo apt update
   sudo apt upgrade -y
   sudo apt install python3 -y
   sudo apt install python3-pip -y
   sudo apt install python3-venv -y
   sudo apt install python3-venv python3-full -y
+  git clone https://github.com/MagnaSync/monitoramento-python-hardware
   cd monitoramento-python-hardware
   python3 -m venv venv
   source venv/bin/activate
