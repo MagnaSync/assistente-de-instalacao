@@ -11,6 +11,8 @@ if [ "$get" = "s" ]; then
   sudo apt update
   sudo apt install maven -y
   mvn clean package
+
+  # Comando para rodar o JAVA
   #java -jar target/ScriptJavaMagnaSync-1.0-SNAPSHOT.jar
 fi
 
@@ -29,7 +31,15 @@ if [ "$get" = "s" ]; then
   git clone https://github.com/MagnaSync/monitoramento-python-hardware
   cd monitoramento-python-hardware
   python3 -m venv venv
+
+  # Comando para ativar a venv
   source venv/bin/activate
+
   pip install -r requirements.txt
-  #python3 script-captura-magnaSync.py
+
+  # Comando para rodar o script python
+  # python3 script-captura-magnaSync.py
+  
+  # Comando para desativar a venv
+  # deactivate 
 fi
