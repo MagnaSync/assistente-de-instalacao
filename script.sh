@@ -175,7 +175,7 @@ sudo docker run -d --name site --restart unless-stopped \
   -e DB_USER=aluno2 \
   -e DB_PASSWORD="$SENHA_ALUNO" \
   -e SLACK_BOT_TOKEN="$SLACK_BOT_TOKEN" \
-  -e SLACK_CHANNEL_ID="$SLACK_CHANNEL_ID"
+  -e SLACK_CHANNEL_ID="$SLACK_CHANNEL_ID" \
   aplicao-web-api-webdataviz-imagem:1.0
 
 echo "API iniciada no Docker."
