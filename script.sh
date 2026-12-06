@@ -29,9 +29,10 @@ echo "Gostaria de criar o container do banco MySQL? [s/n]"
 read get
 if [ "$get" = "s" ]; then
   sudo mkdir -p /dados/mysql
-
+  
   read -s -p "Senha do root do MySQL: " SENHA_ROOT
   echo
+  
   read -s -p "Senha do usuario aluno2: " SENHA_ALUNO
   echo
 
@@ -158,6 +159,12 @@ sudo docker build -t aplicao-web-api-webdataviz-imagem:1.0 .
 read -s -p "Senha do usuario aluno2: " SENHA_ALUNO
 echo
 
+read -s -p "Bot slack: " SLACK_BOT_TOKEN
+echo
+
+read -s -p "Canal slack: " SLACK_CHANNEL_ID
+echo
+
 sudo docker rm -f site
 sudo docker run -d --name site --restart unless-stopped \
   --network minha-rede \
@@ -167,6 +174,8 @@ sudo docker run -d --name site --restart unless-stopped \
   -e DB_DATABASE=magnasync \
   -e DB_USER=aluno2 \
   -e DB_PASSWORD="$SENHA_ALUNO" \
+  -e SLACK_BOT_TOKEN="$SLACK_BOT_TOKEN" \
+  -e SLACK_CHANNEL_ID="$SLACK_CHANNEL_ID"
   aplicao-web-api-webdataviz-imagem:1.0
 
 echo "API iniciada no Docker."
