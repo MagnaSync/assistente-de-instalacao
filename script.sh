@@ -145,12 +145,15 @@ cd "$PROJETO/$SUBPASTA" || exit 1
 
 # Criar o Dockerfile
 cat << EOF > Dockerfile
-FROM node:20-alpine
+FROM node:20-slim
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-venv \\
+    && rm -rf /var/lib/apt/lists/*
 COPY . .
 RUN npm install
+RUN python3 -m venv /app/.venv && /app/.venv/bin/pip install --no-cache-dir -r scripts/requirements.txt
 EXPOSE 3333
-CMD ["npm", "start"]
+CMD ["sh", "-c", "/app/.venv/bin/python scripts/relatorio_cpu.py & /app/.venv/bin/python scripts/relatorio_visao_geral.py & exec npm start"]
 EOF
 
 # Criar a imagem e executar a API
@@ -174,8 +177,11 @@ sudo docker run -d --name site --restart unless-stopped \
   -e DB_DATABASE=magnasync \
   -e DB_USER=aluno2 \
   -e DB_PASSWORD="$SENHA_ALUNO" \
-  -e SLACK_BOT_TOKEN=$SLACK_BOT_TOKEN \
-  -e SLACK_CHANNEL_ID=$SLACK_CHANNEL_ID \
+  -e SLACK_BOT="$SLACK_BOT_TOKEN" \
+  -e SLACK_BOT_TOKEN="$SLACK_BOT_TOKEN" \
+  -e SLACK_CHANNEL="$SLACK_CHANNEL_ID" \
+  -e SLACK_CHANNEL_ID="$SLACK_CHANNEL_ID" \
+  -e SLACK_CHANNEL_VISAO_GERAL="$SLACK_CHANNEL_ID" \
   aplicao-web-api-webdataviz-imagem:1.0
 
 echo "API iniciada no Docker."
