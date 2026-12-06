@@ -159,10 +159,10 @@ sudo docker build -t aplicao-web-api-webdataviz-imagem:1.0 .
 read -s -p "Senha do usuario aluno2: " SENHA_ALUNO
 echo
 
-read -s -p "Bot slack: " SLACK_BOT_TOKEN
+read -s "Bot slack: " SLACK_BOT_TOKEN
 echo
 
-read -s -p "Canal slack: " SLACK_CHANNEL_ID
+read -s "Canal slack: " SLACK_CHANNEL_ID
 echo
 
 sudo docker rm -f site
