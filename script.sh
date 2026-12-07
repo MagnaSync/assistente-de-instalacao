@@ -182,8 +182,6 @@ sudo docker run -d --name site --restart unless-stopped \
   -e SLACK_CHANNEL="$SLACK_CHANNEL_ID" \
   -e SLACK_CHANNEL_ID="$SLACK_CHANNEL_ID" \
   -e SLACK_CHANNEL_VISAO_GERAL="$SLACK_CHANNEL_ID" \
-  -e PYTHON_PATH= ./scripts/.venv/bin/python \
-  -e RELATORIO_SCRIPT= ./scripts/relatorio-rede.py \
   aplicao-web-api-webdataviz-imagem:1.0
 
 echo "API iniciada no Docker."
